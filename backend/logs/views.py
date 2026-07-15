@@ -4,7 +4,8 @@ from rest_framework.views import APIView
 
 from .models import SecurityLog
 from .serializers import SecurityLogSerializer
-from .elastic import index_security_log, search_security_logs
+from .elastic import search_security_logs
+from .services import index_log
 
 
 class SecurityLogListCreateAPIView(generics.ListCreateAPIView):
@@ -25,14 +26,7 @@ class SecurityLogListCreateAPIView(generics.ListCreateAPIView):
 
         log = serializer.save()
 
-        index_security_log(
-            {
-                "ip_address": log.ip_address,
-                "event_type": log.event_type,
-                "severity": log.severity,
-                "created_at": log.created_at.isoformat(),
-            }
-        )
+        index_log(log)
 
 
 class SecurityLogSearchAPIView(APIView):
