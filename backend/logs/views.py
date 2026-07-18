@@ -4,7 +4,6 @@ from rest_framework.views import APIView
 
 from .models import SecurityLog
 from .serializers import SecurityLogSerializer
-from .elastic import search_security_logs
 from .services import index_log, search_logs
 
 

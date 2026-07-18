@@ -1,5 +1,5 @@
-from elasticsearch import Elasticsearch
 from django.conf import settings
+from elasticsearch import Elasticsearch
 
 # Elasticsearch connection client
 client = Elasticsearch(settings.ELASTICSEARCH_URL)
