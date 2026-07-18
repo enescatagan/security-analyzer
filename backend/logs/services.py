@@ -10,6 +10,7 @@ import logging
 from typing import Any
 
 from .elastic import index_security_log, search_security_logs
+from .exceptions import ElasticsearchUnavailableError, SecurityLogIndexError
 from .models import SecurityLog
 from .queries import build_search_query
 
@@ -38,7 +39,23 @@ def index_log(log: SecurityLog) -> None:
         log.severity,
     )
 
-    index_security_log(document)
+    try:
+        index_security_log(document)
+    except ElasticsearchUnavailableError:
+        logger.warning(
+            "Elasticsearch is unavailable while indexing security log. "
+            "Event type=%s, Severity=%s",
+            log.event_type,
+            log.severity,
+        )
+        raise
+    except SecurityLogIndexError:
+        logger.error(
+            "Failed to index security log. Event type=%s, Severity=%s",
+            log.event_type,
+            log.severity,
+        )
+        raise
 
     logger.info(
         "Security log indexed successfully. Event type=%s, Severity=%s",
@@ -70,7 +87,20 @@ def search_logs(
         severity,
     )
 
-    result = search_security_logs(query)
+    try:
+        result = search_security_logs(query)
+    except ElasticsearchUnavailableError:
+        logger.warning(
+            "Elasticsearch is unavailable while searching security logs. Severity=%s",
+            severity,
+        )
+        raise
+    except SecurityLogIndexError:
+        logger.error(
+            "Failed to search security logs. Severity=%s",
+            severity,
+        )
+        raise
 
     logger.info(
         "Security log search completed successfully. Returned %d result(s).",
