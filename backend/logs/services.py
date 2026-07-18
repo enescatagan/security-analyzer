@@ -1,21 +1,24 @@
 """
-Business services for security log management.
+Business services for indexing and searching security logs.
 
 This module contains application services responsible for
 processing security logs and coordinating interactions
 between Django models and Elasticsearch.
 """
 
+import logging
 from typing import Any
 
 from .elastic import index_security_log, search_security_logs
 from .models import SecurityLog
 from .queries import build_search_query
 
+logger = logging.getLogger(__name__)
+
 
 def index_log(log: SecurityLog) -> None:
     """
-    Index a SecurityLog instance into Elasticsearch.
+    Index a security log into Elasticsearch.
 
     Args:
         log:
@@ -29,7 +32,19 @@ def index_log(log: SecurityLog) -> None:
         "created_at": log.created_at.isoformat(),
     }
 
+    logger.info(
+        "Starting Elasticsearch indexing for security log. Event type=%s, Severity=%s",
+        log.event_type,
+        log.severity,
+    )
+
     index_security_log(document)
+
+    logger.info(
+        "Security log indexed successfully. Event type=%s, Severity=%s",
+        log.event_type,
+        log.severity,
+    )
 
 
 def search_logs(
@@ -50,6 +65,16 @@ def search_logs(
         severity=severity,
     )
 
+    logger.info(
+        "Searching security logs in Elasticsearch. Severity=%s",
+        severity,
+    )
+
     result = search_security_logs(query)
+
+    logger.info(
+        "Security log search completed successfully. Returned %d result(s).",
+        len(result["hits"]["hits"]),
+    )
 
     return [hit["_source"] for hit in result["hits"]["hits"]]
