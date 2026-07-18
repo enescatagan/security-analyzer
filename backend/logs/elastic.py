@@ -1,7 +1,8 @@
 from elasticsearch import Elasticsearch
+from django.conf import settings
 
 # Elasticsearch connection client
-client = Elasticsearch("http://localhost:9200")
+client = Elasticsearch(settings.ELASTICSEARCH_URL)
 
 
 def index_security_log(log_data):
