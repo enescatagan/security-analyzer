@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from .models import SecurityLog
 from .serializers import SecurityLogSerializer
 from .elastic import search_security_logs
-from .services import index_log
+from .services import index_log, search_logs
 
 
 class SecurityLogListCreateAPIView(generics.ListCreateAPIView):
@@ -37,16 +37,8 @@ class SecurityLogSearchAPIView(APIView):
     def get(self, request):
         severity = request.query_params.get("severity")
 
-        if not severity:
-            return Response(
-                {"error": "severity parameter is required"},
-                status=400,
-            )
+        results = search_logs(
+            severity=severity,
+        )
 
-        query = {"match": {"severity": severity}}
-
-        result = search_security_logs(query)
-
-        hits = [hit["_source"] for hit in result["hits"]["hits"]]
-
-        return Response(hits)
+        return Response(results)
