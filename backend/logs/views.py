@@ -35,9 +35,11 @@ class SecurityLogSearchAPIView(APIView):
 
     def get(self, request):
         severity = request.query_params.get("severity")
+        event_type = request.query_params.get("event_type")
 
         results = search_logs(
             severity=severity,
+            event_type=event_type,
         )
 
         return Response(results)

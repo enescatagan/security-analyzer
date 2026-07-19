@@ -66,6 +66,7 @@ def index_log(log: SecurityLog) -> None:
 
 def search_logs(
     severity: str | None = None,
+    event_type: str | None = None,
 ) -> list[dict[str, Any]]:
     """
     Search security logs stored in Elasticsearch.
@@ -80,11 +81,13 @@ def search_logs(
 
     query = build_search_query(
         severity=severity,
+        event_type=event_type,
     )
 
     logger.info(
-        "Searching security logs in Elasticsearch. Severity=%s",
+        ("Searching security logs in Elasticsearch. Severity=%s, Event type=%s"),
         severity,
+        event_type,
     )
 
     try:
