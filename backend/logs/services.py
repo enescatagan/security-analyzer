@@ -95,12 +95,6 @@ def search_logs(
             severity,
         )
         raise
-    except SecurityLogIndexError:
-        logger.error(
-            "Failed to search security logs. Severity=%s",
-            severity,
-        )
-        raise
 
     logger.info(
         "Security log search completed successfully. Returned %d result(s).",
