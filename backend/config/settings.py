@@ -145,3 +145,7 @@ LOGGING = {
         "level": "INFO",
     },
 }
+
+REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": "logs.handlers.custom_exception_handler",
+}
