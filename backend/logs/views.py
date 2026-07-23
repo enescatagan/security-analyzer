@@ -3,6 +3,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import SecurityLog
+from .search_serilizers import SearchQuerySerializer
 from .serializers import SecurityLogSerializer
 from .services import index_log, search_logs
 
@@ -34,16 +35,21 @@ class SecurityLogSearchAPIView(APIView):
     """
 
     def get(self, request):
-        severity = request.query_params.get("severity")
-        event_type = request.query_params.get("event_type")
-        date_from = request.query_params.get("date_from")
-        date_to = request.query_params.get("date_to")
+        serializer = SearchQuerySerializer(
+            data=request.query_params,
+        )
+
+        serializer.is_valid(
+            raise_exception=True,
+        )
+
+        filters = serializer.validated_data
 
         results = search_logs(
-            severity=severity,
-            event_type=event_type,
-            date_from=date_from,
-            date_to=date_to,
+            severity=filters.get("severity"),
+            event_type=filters.get("event_type"),
+            date_from=filters.get("date_from"),
+            date_to=filters.get("date_to"),
         )
 
         return Response(results)
