@@ -67,6 +67,8 @@ def index_log(log: SecurityLog) -> None:
 def search_logs(
     severity: str | None = None,
     event_type: str | None = None,
+    date_from: str | None = None,
+    date_to: str | None = None,
 ) -> list[dict[str, Any]]:
     """
     Search security logs stored in Elasticsearch.
@@ -75,6 +77,15 @@ def search_logs(
         severity:
             Optional severity filter.
 
+        event_type:
+            Optional event type filter.
+
+        date_from:
+            Optional lower bound for the creation timestamp.
+
+        date_to:
+            Optional upper bound for the creation timestamp.
+
     Returns:
         A list of matching log documents.
     """
@@ -82,12 +93,19 @@ def search_logs(
     query = build_search_query(
         severity=severity,
         event_type=event_type,
+        date_from=date_from,
+        date_to=date_to,
     )
 
     logger.info(
-        ("Searching security logs in Elasticsearch. Severity=%s, Event type=%s"),
+        (
+            "Searching security logs in Elasticsearch. "
+            "Severity=%s, Event type=%s, Date from=%s, Date to=%s"
+        ),
         severity,
         event_type,
+        date_from,
+        date_to,
     )
 
     try:
