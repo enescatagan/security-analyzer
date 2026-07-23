@@ -13,6 +13,7 @@ from .elastic import index_security_log, search_security_logs
 from .exceptions import ElasticsearchUnavailableError, SecurityLogIndexError
 from .models import SecurityLog
 from .queries import build_search_query
+from .search_filters import SearchFilters
 
 logger = logging.getLogger(__name__)
 
@@ -65,10 +66,7 @@ def index_log(log: SecurityLog) -> None:
 
 
 def search_logs(
-    severity: str | None = None,
-    event_type: str | None = None,
-    date_from: str | None = None,
-    date_to: str | None = None,
+    filters: SearchFilters,
 ) -> list[dict[str, Any]]:
     """
     Search security logs stored in Elasticsearch.
@@ -90,22 +88,17 @@ def search_logs(
         A list of matching log documents.
     """
 
-    query = build_search_query(
-        severity=severity,
-        event_type=event_type,
-        date_from=date_from,
-        date_to=date_to,
-    )
+    query = build_search_query(filters)
 
     logger.info(
         (
             "Searching security logs in Elasticsearch. "
             "Severity=%s, Event type=%s, Date from=%s, Date to=%s"
         ),
-        severity,
-        event_type,
-        date_from,
-        date_to,
+        filters.severity,
+        filters.event_type,
+        filters.date_from,
+        filters.date_to,
     )
 
     try:
@@ -113,7 +106,7 @@ def search_logs(
     except ElasticsearchUnavailableError:
         logger.warning(
             "Elasticsearch is unavailable while searching security logs. Severity=%s",
-            severity,
+            filters.severity,
         )
         raise
 

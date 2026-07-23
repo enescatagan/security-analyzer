@@ -9,6 +9,7 @@ import pytest
 
 from logs.exceptions import ElasticsearchUnavailableError
 from logs.models import SecurityLog
+from logs.search_filters import SearchFilters
 from logs.services import index_log, search_logs
 
 
@@ -91,16 +92,14 @@ def test_search_logs_returns_search_results(
 
     # Act
     results = search_logs(
-        severity="high",
+        SearchFilters(
+            severity="high",
+        )
     )
 
     # Assert
     mock_search_security_logs.assert_called_once_with(
-        {
-            "match": {
-                "severity": "high",
-            }
-        }
+        {"bool": {"must": [{"match": {"severity": "high"}}]}}
     )
 
     assert results == [

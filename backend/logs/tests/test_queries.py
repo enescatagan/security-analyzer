@@ -3,6 +3,7 @@ Unit tests for Elasticsearch query builders.
 """
 
 from logs.queries import build_search_query
+from logs.search_filters import SearchFilters
 
 
 def test_build_search_query_returns_match_all_when_no_filters_are_provided():
@@ -11,7 +12,9 @@ def test_build_search_query_returns_match_all_when_no_filters_are_provided():
     when no filters are provided.
     """
 
-    query = build_search_query()
+    query = build_search_query(
+        SearchFilters(),
+    )
 
     assert query == {
         "match_all": {},
@@ -25,11 +28,19 @@ def test_build_search_query_filters_by_severity():
     """
 
     query = build_search_query(
-        severity="critical",
+        SearchFilters(
+            severity="critical",
+        )
     )
 
     assert query == {
-        "match": {
-            "severity": "critical",
+        "bool": {
+            "must": [
+                {
+                    "match": {
+                        "severity": "critical",
+                    }
+                }
+            ]
         }
     }

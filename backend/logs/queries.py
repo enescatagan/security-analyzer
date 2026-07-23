@@ -7,63 +7,53 @@ Elasticsearch search queries.
 
 from typing import Any
 
+from .search_filters import SearchFilters
+
 
 def build_search_query(
-    severity: str | None = None,
-    event_type: str | None = None,
-    date_from: str | None = None,
-    date_to: str | None = None,
+    search_filters: SearchFilters,
 ) -> dict[str, Any]:
     """
     Build an Elasticsearch search query.
 
     Args:
-        severity:
-            Filter logs by severity level.
-
-        event_type:
-            Filter logs by event type.
-
-        date_from:
-            Return logs created on or after this timestamp.
-
-        date_to:
-            Return logs created on or before this timestamp.
+        search_filters:
+            Validated search filters used to build the Elasticsearch query.
 
     Returns:
         Elasticsearch Query DSL dictionary.
     """
 
-    filters = []
+    must_clauses: list[dict[str, Any]] = []
 
-    if severity:
-        filters.append(
+    if search_filters.severity:
+        must_clauses.append(
             {
                 "match": {
-                    "severity": severity,
+                    "severity": search_filters.severity,
                 }
             }
         )
 
-    if event_type:
-        filters.append(
+    if search_filters.event_type:
+        must_clauses.append(
             {
                 "match": {
-                    "event_type": event_type,
+                    "event_type": search_filters.event_type,
                 }
             }
         )
 
     date_filter: dict[str, str] = {}
 
-    if date_from:
-        date_filter["gte"] = date_from
+    if search_filters.date_from:
+        date_filter["gte"] = search_filters.date_from.isoformat()
 
-    if date_to:
-        date_filter["lte"] = date_to
+    if search_filters.date_to:
+        date_filter["lte"] = search_filters.date_to.isoformat()
 
     if date_filter:
-        filters.append(
+        must_clauses.append(
             {
                 "range": {
                     "created_at": date_filter,
@@ -71,13 +61,13 @@ def build_search_query(
             }
         )
 
-    if not filters:
+    if not must_clauses:
         return {
             "match_all": {},
         }
 
     return {
         "bool": {
-            "must": filters,
+            "must": must_clauses,
         }
     }
