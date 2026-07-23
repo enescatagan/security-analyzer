@@ -4,7 +4,7 @@ from rest_framework.views import APIView
 
 from .models import SecurityLog
 from .search_filters import SearchFilters
-from .search_serilizers import SearchQuerySerializer
+from .search_serializers import SearchQuerySerializer
 from .serializers import SecurityLogSerializer
 from .services import index_log, search_logs
 
@@ -51,6 +51,8 @@ class SecurityLogSearchAPIView(APIView):
             event_type=filters.get("event_type"),
             date_from=filters.get("date_from"),
             date_to=filters.get("date_to"),
+            page=filters.get("page"),
+            page_size=filters.get("page_size"),
         )
 
         results = search_logs(search_filters)

@@ -16,3 +16,6 @@ class SearchFilters:
     event_type: str | None = None
     date_from: datetime | None = None
     date_to: datetime | None = None
+
+    page: int = 1
+    page_size: int = 20

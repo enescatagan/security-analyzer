@@ -25,3 +25,16 @@ class SearchQuerySerializer(serializers.Serializer):
     date_to = serializers.DateTimeField(
         required=False,
     )
+
+    page = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        default=1,
+    )
+
+    page_size = serializers.IntegerField(
+        required=False,
+        min_value=1,
+        max_value=100,
+        default=20,
+    )

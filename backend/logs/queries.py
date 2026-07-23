@@ -61,13 +61,13 @@ def build_search_query(
             }
         )
 
+    query: dict[str, Any]
+
     if not must_clauses:
-        return {
+        query = {
             "match_all": {},
         }
+    else:
+        query = {"bool": {"must": must_clauses}}
 
-    return {
-        "bool": {
-            "must": must_clauses,
-        }
-    }
+    return query

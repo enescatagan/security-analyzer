@@ -90,6 +90,14 @@ def search_logs(
 
     query = build_search_query(filters)
 
+    offset = (filters.page - 1) * filters.page_size
+
+    search_request = {
+        "query": query,
+        "from": offset,
+        "size": filters.page_size,
+    }
+
     logger.info(
         (
             "Searching security logs in Elasticsearch. "
@@ -102,7 +110,8 @@ def search_logs(
     )
 
     try:
-        result = search_security_logs(query)
+        logger.info("Search request: %s", search_request)
+        result = search_security_logs(search_request)
     except ElasticsearchUnavailableError:
         logger.warning(
             "Elasticsearch is unavailable while searching security logs. Severity=%s",
@@ -115,4 +124,15 @@ def search_logs(
         len(result["hits"]["hits"]),
     )
 
-    return [hit["_source"] for hit in result["hits"]["hits"]]
+    hits = result["hits"]["hits"]
+
+    total = result["hits"]["total"]["value"]
+
+    return {
+        "results": [hit["_source"] for hit in hits],
+        "pagination": {
+            "page": filters.page,
+            "page_size": filters.page_size,
+            "total": total,
+        },
+    }

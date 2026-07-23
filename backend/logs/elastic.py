@@ -35,16 +35,25 @@ def index_security_log(
         raise SecurityLogIndexError("Failed to index security log.") from exc
 
 
-def search_security_logs(query):
+def search_security_logs(
+    search_request: dict[str, Any],
+):
     """
-    Execute a search query against the
+    Execute a search request against the
     security-logs index.
+
+    Args:
+        search_request:
+            Elasticsearch search request.
+
+    Returns:
+        Raw Elasticsearch search response.
     """
 
     try:
         return client.search(
             index="security-logs",
-            query=query,
+            **search_request,
         )
     except ESConnectionError as exc:
         raise ElasticsearchUnavailableError(

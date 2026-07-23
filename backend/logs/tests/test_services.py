@@ -77,6 +77,10 @@ def test_search_logs_returns_search_results(
     # Arrange
     mock_search_security_logs.return_value = {
         "hits": {
+            "total": {
+                "value": 1,
+                "relation": "eq",
+            },
             "hits": [
                 {
                     "_source": {
@@ -86,7 +90,7 @@ def test_search_logs_returns_search_results(
                         "created_at": "2026-07-19T12:00:00+00:00",
                     }
                 }
-            ]
+            ],
         }
     }
 
@@ -99,14 +103,35 @@ def test_search_logs_returns_search_results(
 
     # Assert
     mock_search_security_logs.assert_called_once_with(
-        {"bool": {"must": [{"match": {"severity": "high"}}]}}
+        {
+            "query": {
+                "bool": {
+                    "must": [
+                        {
+                            "match": {
+                                "severity": "high",
+                            }
+                        }
+                    ]
+                }
+            },
+            "from": 0,
+            "size": 20,
+        }
     )
 
-    assert results == [
-        {
-            "ip_address": "10.0.0.1",
-            "event_type": "failed_login",
-            "severity": "high",
-            "created_at": "2026-07-19T12:00:00+00:00",
-        }
-    ]
+    assert results == {
+        "results": [
+            {
+                "ip_address": "10.0.0.1",
+                "event_type": "failed_login",
+                "severity": "high",
+                "created_at": "2026-07-19T12:00:00+00:00",
+            }
+        ],
+        "pagination": {
+            "page": 1,
+            "page_size": 20,
+            "total": 1,
+        },
+    }
