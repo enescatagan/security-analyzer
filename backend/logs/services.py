@@ -92,8 +92,25 @@ def search_logs(
 
     offset = (filters.page - 1) * filters.page_size
 
+    SORT_FIELDS = {
+        "created_at": "created_at",
+        "severity": "severity.keyword",
+        "event_type": "event_type.keyword",
+    }
+
+    sort_name = filters.sort.lstrip("-")
+    sort_field = SORT_FIELDS[sort_name]
+    sort_order = "desc" if filters.sort.startswith("-") else "asc"
+
     search_request = {
         "query": query,
+        "sort": [
+            {
+                sort_field: {
+                    "order": sort_order,
+                }
+            }
+        ],
         "from": offset,
         "size": filters.page_size,
     }

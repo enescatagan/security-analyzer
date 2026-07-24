@@ -115,6 +115,13 @@ def test_search_logs_returns_search_results(
                     ]
                 }
             },
+            "sort": [
+                {
+                    "created_at": {
+                        "order": "desc",
+                    }
+                }
+            ],
             "from": 0,
             "size": 20,
         }
@@ -135,3 +142,37 @@ def test_search_logs_returns_search_results(
             "total": 1,
         },
     }
+
+
+@patch("logs.services.search_security_logs")
+def test_search_logs_sorts_by_severity(
+    mock_search_security_logs,
+):
+    """
+    The service should build a search request that sorts by severity.
+    """
+
+    mock_search_security_logs.return_value = {
+        "hits": {
+            "hits": [],
+            "total": {
+                "value": 0,
+            },
+        }
+    }
+
+    search_logs(
+        SearchFilters(
+            sort="severity",
+        )
+    )
+
+    search_request = mock_search_security_logs.call_args.args[0]
+
+    assert search_request["sort"] == [
+        {
+            "severity.keyword": {
+                "order": "asc",
+            }
+        }
+    ]

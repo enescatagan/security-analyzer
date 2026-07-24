@@ -53,6 +53,7 @@ class SecurityLogSearchAPIView(APIView):
             date_to=filters.get("date_to"),
             page=filters.get("page"),
             page_size=filters.get("page_size"),
+            sort=filters.get("sort"),
         )
 
         results = search_logs(search_filters)

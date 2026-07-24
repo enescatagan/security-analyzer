@@ -38,3 +38,16 @@ class SearchQuerySerializer(serializers.Serializer):
         max_value=100,
         default=20,
     )
+
+    sort = serializers.ChoiceField(
+        choices=[
+            "created_at",
+            "-created_at",
+            "severity",
+            "-severity",
+            "event_type",
+            "-event_type",
+        ],
+        required=False,
+        default="-created_at",
+    )
